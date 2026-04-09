@@ -1,0 +1,61 @@
+# ==========================================
+# Edge Trader Bot - Netlify Configuration
+# ==========================================
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+  functions = "netlify/functions"
+
+[build.environment]
+  NEXT_TELEMETRY_DISABLED = "1"
+  NODE_VERSION = "20"
+
+# Scheduled function - runs every 15 minutes
+[functions.bot-cycle-background]
+  schedule = "*/15 * * * *"
+
+# API redirects
+[[redirects]]
+  from = "/api/bot-cycle"
+  to = "/.netlify/functions/bot-cycle"
+  status = 200
+
+[[redirects]]
+  from = "/api/bot-status"
+  to = "/.netlify/functions/bot-status"
+  status = 200
+
+[[redirects]]
+  from = "/api/bot-status/*"
+  to = "/.netlify/functions/bot-status/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/api/bot-sell"
+  to = "/.netlify/functions/bot-sell"
+  status = 200
+
+# Blobs configuration (auto-configured in Netlify)
+[template]
+  incoming-hooks = ["bot-trigger"]
+
+# Edge functions (if needed)
+[[edge_functions]]
+  function = "bot-cycle-background"
+  path = "/api/bot-cycle-trigger"
+
+# Headers for API responses
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Access-Control-Allow-Methods = "GET, POST, OPTIONS"
+    Access-Control-Allow-Headers = "Content-Type, Authorization"
+
+# Development settings
+[dev]
+  framework = "next"
+  targetPort = 3000
+  port = 8888
+  publish = "dist"

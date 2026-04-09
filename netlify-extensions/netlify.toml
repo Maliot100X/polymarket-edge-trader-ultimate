@@ -1,0 +1,56 @@
+# Netlify Extension Configuration
+# See: https://docs.netlify.com/sdk/build-event-handlers/
+
+[build]
+  # No additional build settings required for SDK extensions
+  # The extension is built by Netlify's SDK build process
+
+[functions]
+  # Extension function configuration
+  directory = "dist"
+  node_bundler = "esbuild"
+
+# Extension-specific settings
+[extension]
+  # Extension ID must match manifest.yml
+  id = "polymarket-edge-trader"
+  
+  # Required environment variables
+  required-env = [
+    "NETLIFY_BLOBS_TOKEN",
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_CHAT_ID"
+  ]
+
+# Build hooks configuration
+[[build.lifecycle]]
+  # Pre-build validation
+  onPreBuild = "dist/build-event-handler.js"
+
+[[build.lifecycle]]
+  # Post-deployment notification
+  onSuccess = "dist/deployment-hook.js"
+
+# Edge Functions for extension API
+[[edge_functions]]
+  function = "surface"
+  path = "/admin/surface"
+
+# Blob store configuration
+[blobs]
+  # Bot state stored in Netlify Blobs
+  stores = ["edge-trader-state", "edge-trader-logs"]
+
+# Headers for extension endpoints
+[[headers]]
+  for = "/admin/surface/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Redirects for extension paths
+[[redirects]]
+  from = "/edge-trader/*"
+  to = "/admin/surface/:splat"
+  status = 302

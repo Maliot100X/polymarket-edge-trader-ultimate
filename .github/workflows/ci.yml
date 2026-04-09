@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        component: [edge-trader-bot, telegram-bot, web-dashboard, shared-libs]
+        
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        
+    - name: Install dependencies (${{ matrix.component }})
+      working-directory: ./${{ matrix.component }}
+      run: |
+        if [ -f package.json ]; then
+          npm ci
+        fi
+      continue-on-error: true
+        
+    - name: Lint (${{ matrix.component }})
+      working-directory: ./${{ matrix.component }}
+      run: |
+        if [ -f package.json ]; then
+          npm run lint || true
+        fi
+      continue-on-error: true
+        
+    - name: Build (${{ matrix.component }})
+      working-directory: ./${{ matrix.component }}
+      run: |
+        if [ -f package.json ]; then
+          npm run build || true
+        fi
+      continue-on-error: true

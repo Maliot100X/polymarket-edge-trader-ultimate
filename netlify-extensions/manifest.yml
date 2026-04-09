@@ -1,0 +1,124 @@
+# Netlify Extension Manifest
+# Defines the extension metadata and capabilities
+
+# Extension identifier
+id: polymarket-edge-trader
+
+# Human-readable information
+name: Polymarket Edge Trader
+version: 1.0.0
+description: |
+  Netlify SDK Extension for Polymarket Edge Trader bot.
+  Provides build validation, deployment notifications, and dashboard UI.
+
+# Author information
+author: OpenClaude Agent
+website: https://github.com/polymarket-edge-trader
+license: MIT
+
+# Extension type
+type: integration
+
+# Required Netlify features
+requires:
+  - build-hooks
+  - blobs
+  - environment-variables
+
+# Build event handlers
+build-event-handlers:
+  - event: onPreBuild
+    path: src/build-event-handler.ts
+    description: Validate required environment variables before build
+    
+  - event: onSuccess
+    path: src/deployment-hook.ts
+    description: Send Telegram notification on successful deployment
+
+# Surfaces (UI components in Netlify dashboard)
+surfaces:
+  - id: dashboard-panel
+    name: Edge Trader Dashboard
+    path: /admin/surface
+    description: Bot status, positions, and quick actions
+    location: site-settings
+    icon: trending-up
+
+# Configuration schema for users
+config:
+  - name: telegramNotifications
+    label: Telegram Notifications
+    type: boolean
+    default: true
+    description: Send deployment notifications to Telegram
+    
+  - name: suppressSilent
+    label: Silent Notifications
+    type: boolean
+    default: false
+    description: Send notifications without sound
+    
+  - name: validationStrictness
+    label: Validation Strictness
+    type: select
+    options:
+      - strict
+      - warning
+      - none
+    default: strict
+    description: How to handle missing recommended environment variables
+
+# Required environment variables (validated at build time)
+required-environment-variables:
+  - NETLIFY_BLOBS_TOKEN
+  - TELEGRAM_BOT_TOKEN
+  - TELEGRAM_CHAT_ID
+
+# Optional environment variables
+optional-environment-variables:
+  - POLYMARKET_API_KEY
+  - POLYMARKET_API_SECRET
+  - CLOB_API_ENDPOINT
+  - PRICE_MOTION_THRESHOLD
+  - TRADE_SIZE_USDC
+  - TIMEFRAME_HOURS
+  - SUPPRESS_MS
+
+# Permissions required by the extension
+permissions:
+  blobs:
+    - read
+    - write
+  environment-variables:
+    - read
+  build:
+    - read-logs
+
+# Integration endpoints
+endpoints:
+  - name: dashboard
+    path: /admin/surface
+    method: GET
+    description: Dashboard UI surface
+    
+  - name: trigger-action
+    path: /api/trigger
+    method: POST
+    description: Trigger bot actions (run cycle, force sell)
+    headers:
+      - x-action
+
+# Webhooks (if the extension accepts external webhooks)
+webhooks:
+  - name: deployment-status
+    description: Receive deployment status updates
+    path: /webhooks/deploy
+    events:
+      - deploy.succeeded
+      - deploy.failed
+
+# Documentation links
+documentation:
+  getting-started: https://github.com/polymarket-edge-trader#getting-started
+  configuration: https://github.com/polymarket-edge-trader#configuration
+  troubleshooting: https://github.com/polymarket-edge-trader#troubleshooting
