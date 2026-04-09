@@ -1,0 +1,15 @@
+# dependencies
+node_modules/
+
+# build output
+web-dashboard/build/
+edge-trader-bot/.next/
+
+# env files
+.env*
+!.env.example
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*

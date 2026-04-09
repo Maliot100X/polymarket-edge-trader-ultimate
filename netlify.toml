@@ -1,0 +1,52 @@
+[build]
+  command = "cd web-dashboard && npm install && npm run build"
+  publish = "web-dashboard/build"
+
+[functions]
+  directory = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+  CI = "false"
+
+# API redirects for bot functions
+[[redirects]]
+  from = "/api/bot-cycle"
+  to = "/.netlify/functions/bot-cycle"
+  status = 200
+
+[[redirects]]
+  from = "/api/bot-status"
+  to = "/.netlify/functions/bot-status"
+  status = 200
+
+[[redirects]]
+  from = "/api/bot-status/*"
+  to = "/.netlify/functions/bot-status/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/api/bot-sell"
+  to = "/.netlify/functions/bot-sell"
+  status = 200
+
+# SPA fallback - must be last
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Headers for API responses
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Access-Control-Allow-Methods = "GET, POST, OPTIONS"
+    Access-Control-Allow-Headers = "Content-Type, Authorization"
+
+[[headers]]
+  for = "/.netlify/functions/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Access-Control-Allow-Methods = "GET, POST, OPTIONS"
+    Access-Control-Allow-Headers = "Content-Type, Authorization"
